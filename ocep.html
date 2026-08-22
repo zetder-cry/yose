@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>A Little Birthday Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Caveat:wght@600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:            #FFF5F5;
+    --pink:          #F8C8D8;
+    --peach:         #FFD8C2;
+    --cream:         #FFF1D6;
+    --lavender:      #DDD6F3;
+    --green:         #D9EAD3;
+    --text:          #6B5962;
+    --text-soft:     #9A8790;
+    --paper:         #FFFDF9;
+    --paper-shadow:  rgba(107, 89, 98, 0.18);
+    --gold:          #E7B78F;
+  }
+
+  *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+  html,body{
+    margin:0; padding:0; height:100%;
+    background: linear-gradient(160deg, var(--bg) 0%, var(--cream) 55%, var(--pink) 100%);
+    background-attachment: fixed;
+    font-family:'Quicksand', sans-serif;
+    color:var(--text);
+    overflow:hidden;
+  }
+
+  .heading{
+    font-family:'Dancing Script', cursive;
+    font-weight:700;
+  }
+
+  #app{
+    position:relative;
+    width:100vw;
+    height:100vh;
+    overflow:hidden;
+  }
+
+  .screen{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    opacity:0;
+    pointer-events:none;
+    transition: opacity 0.9s ease;
+  }
+  .screen.active{
+    opacity:1;
+    pointer-events:auto;
+  }
+  .ambient{
+    position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0;
+  }
+  .floaty{
+    position:absolute;
+    opacity:0.55;
+    animation: drift linear infinite;
+    filter: drop-shadow(0 2px 6px rgba(107,89,98,0.08));
+  }
+  @keyframes drift{
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); }
+    50%  { transform: translateY(-26px) translateX(10px) rotate(8deg); }
+    100% { transform: translateY(0) translateX(0) rotate(0deg); }
+  }
+  @keyframes sparkle-pulse{
+    0%,100%{ opacity:.25; transform:scale(0.8); }
+    50%{ opacity:.9; transform:scale(1.15); }
+  }
+
+  #landing .card{
+    position:relative; z-index:2;
+    text-align:center;
+    padding: 48px 40px;
+    max-width: 480px;
+  }
+  #landing .eyebrow{
+    font-size:14px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--text-soft);
+    margin-bottom:14px;
+  }
+  #landing h1{
+    font-size: clamp(38px, 8vw, 58px);
+    margin: 0 0 6px 0;
+    color:#8A5D6E;
+    line-height:1.05;
+  }
+  #landing p.sub{
+    font-size:17px;
+    color:var(--text-soft);
+    margin: 0 0 34px 0;
+    font-style:italic;
+  }
+  .gift-btn{
+    font-family:'Quicksand',sans-serif;
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:0.3px;
+    color:#7A4F5C;
+    background: linear-gradient(135deg, var(--pink), var(--peach));
+    border:none;
+    padding:16px 34px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow: 0 10px 24px rgba(248,200,216,0.55);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .gift-btn:hover{ transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 28px rgba(248,200,216,0.7); }
+  .gift-btn:active{ transform: translateY(0) scale(0.98); }
+  #book-screen{ perspective: 2200px; }
+  .book-wrap{
+    position:relative;
+    width: min(94vw, 820px);
+    height: min(86vh, 620px);
+    z-index:2;
+  }
+  .book-title-tag{
+    position:absolute;
+    top:-52px; left:0; right:0;
+    text-align:center;
+    color:#8A5D6E;
+    font-size:15px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    opacity:0.7;
+  }
+
+  .stage{
+    position:relative;
+    width:100%; height:100%;
+    transform-style:preserve-3d;
+  }
+
+  .page{
+    position:absolute;
+    inset:0;
+    background: var(--paper);
+    border-radius: 18px;
+    box-shadow: 0 22px 45px var(--paper-shadow), 0 2px 0 rgba(255,255,255,0.6) inset;
+    padding: 40px 36px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    transition: transform 0.75s cubic-bezier(.45,.05,.35,1), box-shadow 0.75s ease;
+    background-image:
+      radial-gradient(circle at 92% 8%, rgba(248,200,216,0.35), transparent 40%),
+      radial-gradient(circle at 6% 94%, rgba(217,234,211,0.35), transparent 40%);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(122,79,92,0.25) transparent;
+  }
+  .page::-webkit-scrollbar{ width:6px; }
+  .page::-webkit-scrollbar-thumb{ background: rgba(122,79,92,0.25); border-radius:10px; }
+  .page .kicker{
+    font-size:13px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color: var(--gold);
+    margin-bottom:10px;
+  }
+  .page h2{
+    font-family:'Dancing Script', cursive;
+    font-size: clamp(28px, 5vw, 40px);
+    margin: 0 0 16px 0;
+    color:#8A5D6E;
+  }
+  .page p{
+    font-size: 15.5px;
+    line-height:1.75;
+    color: var(--text);
+    margin:0 0 14px 0;
+    white-space:pre-line;
+  }
+  .page p:last-of-type{ margin-bottom:0; }
+  .page .deco{
+    position:absolute;
+    font-size: 28px;
+    opacity:0.5;
+  }
+  .page .deco.tl{ top:18px; left:18px; }
+  .page .deco.br{ bottom:18px; right:18px; }
+
+  .page.cover{
+    background: linear-gradient(150deg, var(--pink), var(--lavender));
+    align-items:center;
+    text-align:center;
+    justify-content:center;
+  }
+  .page.cover h2{
+    font-size: clamp(34px, 7vw, 50px);
+    color:#6E4A57;
+  }
+  .page.cover .sub{
+    font-style:italic;
+    color:#7A5B66;
+    font-size:15px;
+    margin-top:10px;
+  }
+  .page.cover .rabbit-doodle{ font-size:44px; margin-bottom:14px; }
+
+  .page.final{
+    background: linear-gradient(150deg, var(--cream), var(--peach));
+    text-align:center;
+    align-items:center;
+    justify-content:center;
+  }
+  .page.final .surprise-btn{
+    margin-top: 22px;
+    font-family:'Quicksand',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    color:#7A4F5C;
+    background: rgba(255,255,255,0.75);
+    border: 1.5px solid rgba(122,79,92,0.25);
+    padding:13px 26px;
+    border-radius:999px;
+    cursor:pointer;
+    transition: all 0.25s ease;
+  }
+  .page.final .surprise-btn:hover{ background:#fff; transform: translateY(-2px); }
+
+  .wishes-list{ list-style:none; padding:0; margin:0; text-align:left; }
+  .wishes-list li{ margin-bottom:10px; font-size:16px; line-height:1.5; }
+  .page.behind{ z-index:1; }
+  .page.current{ z-index:5; }
+  .page.flipped-away{
+    transform: rotateY(-165deg);
+    box-shadow: -10px 10px 30px rgba(0,0,0,0.08);
+    z-index:6;
+  }
+
+  .book-nav{
+    position:absolute;
+    bottom:-56px; left:0; right:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:22px;
+    z-index:2;
+  }
+  .nav-btn{
+    background: rgba(255,255,255,0.7);
+    border: 1px solid rgba(122,79,92,0.2);
+    color:#7A4F5C;
+    width:42px; height:42px;
+    border-radius:50%;
+    font-size:18px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition: all 0.2s ease;
+  }
+  .nav-btn:hover{ background:#fff; transform:scale(1.08); }
+  .nav-btn:disabled{ opacity:0.3; cursor:default; transform:none; }
+  .page-dots{ font-size:13px; color:var(--text-soft); letter-spacing:1px; min-width:56px; text-align:center; }
+
+  .tap-zone{
+    position:absolute; top:0; bottom:0; width:34%;
+    z-index:10; cursor:pointer;
+  }
+  .tap-zone.left{ left:0; }
+  .tap-zone.right{ right:0; }
+
+  .book-wrap.closing{
+    animation: closeBook 0.9s ease forwards;
+  }
+  @keyframes closeBook{
+    0%{ transform: scale(1) rotateY(0); opacity:1; }
+    60%{ transform: scale(0.85) rotateY(35deg); opacity:0.7; }
+    100%{ transform: scale(0.4) rotateY(70deg); opacity:0; }
+  }
+  #outro{
+    background: linear-gradient(160deg, var(--lavender) 0%, var(--pink) 55%, var(--peach) 100%);
+  }
+  .garden-ground{
+    position:absolute; left:0; right:0; bottom:0; height:26%;
+    background: linear-gradient(180deg, transparent, var(--green) 70%);
+    opacity:0.6;
+    z-index:1;
+  }
+
+  .rabbit-scene{
+    position:relative;
+    z-index:3;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    margin-top: -20px;
+  }
+
+  .bunny{
+    width: 190px;
+    transform: translateX(-260px);
+    opacity:0;
+  }
+  .bunny.walk-in{
+    animation: walkIn 1.6s cubic-bezier(.3,.1,.3,1) forwards;
+  }
+  @keyframes walkIn{
+    0%{ transform: translateX(-260px); opacity:0; }
+    15%{ opacity:1; }
+    100%{ transform: translateX(0); opacity:1; }
+  }
+  .bunny .body-bounce{
+    animation: bounce 0.55s ease-in-out infinite;
+    transform-origin:bottom center;
+  }
+  @keyframes bounce{
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(-5px); }
+  }
+  .bunny.settled .body-bounce{ animation: none; }
+  .ear-left, .ear-right{ transform-origin: bottom center; animation: earwig 2.4s ease-in-out infinite; }
+  .ear-right{ animation-delay:0.3s; }
+  @keyframes earwig{ 0%,100%{ transform:rotate(0deg);} 50%{ transform:rotate(-6deg);} }
+  .blink{ animation: blink 4s infinite; transform-origin:center; }
+  @keyframes blink{ 0%,92%,100%{ transform:scaleY(1);} 95%{ transform:scaleY(0.1);} }
+
+  .gift-arm{ opacity:0; transform: translateY(6px) rotate(0deg); transform-origin: 70% 70%; }
+  .bunny.offer .gift-arm{
+    animation: offerArm 0.7s ease forwards;
+  }
+  @keyframes offerArm{
+    0%{ opacity:0; transform: translateY(10px) rotate(-8deg); }
+    100%{ opacity:1; transform: translateY(0) rotate(0deg); }
+  }
+
+  .outro-caption{
+    margin-top: 18px;
+    text-align:center;
+    color:#6E4A57;
+    font-size:16px;
+    min-height:26px;
+    opacity:0;
+    transition: opacity 0.6s ease;
+  }
+  .outro-caption.show{ opacity:1; }
+
+  .final-message{
+    position:relative; z-index:3;
+    text-align:center;
+    margin-top: 22px;
+    opacity:0;
+    transform: translateY(14px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+    max-width: 520px;
+    padding: 0 24px;
+  }
+  .final-message.show{ opacity:1; transform:translateY(0); }
+  .final-message h2{
+    font-family:'Dancing Script', cursive;
+    font-size: clamp(34px, 7vw, 54px);
+    color:#7A3F52;
+    margin:0 0 10px 0;
+  }
+  .final-message .line{
+    font-size:16px;
+    color:#6B5962;
+    margin: 6px 0;
+  }
+  .final-message .from{
+    margin-top:18px;
+    font-family:'Caveat', cursive;
+    font-size:24px;
+    color:#8A5D6E;
+  }
+
+  .sparkle-layer span{
+    position:absolute;
+    font-size:16px;
+    animation: sparkle-pulse 1.8s ease-in-out infinite;
+  }
+  .heart-float{
+    position:absolute;
+    animation: heartUp 3.5s linear infinite;
+    opacity:0;
+    font-size:18px;
+  }
+  @keyframes heartUp{
+    0%{ transform: translateY(0); opacity:0; }
+    10%{ opacity:0.8; }
+    100%{ transform: translateY(-140px); opacity:0; }
+  }
+  #sound-toggle{
+    position:absolute;
+    top:20px; right:20px;
+    z-index:50;
+    width:44px; height:44px;
+    border-radius:50%;
+    border:1px solid rgba(122,79,92,0.2);
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(4px);
+    cursor:pointer;
+    font-size:18px;
+    display:flex; align-items:center; justify-content:center;
+    transition: transform 0.2s ease;
+    opacity:0;
+    pointer-events:none;
+  }
+  #sound-toggle.visible{ opacity:1; pointer-events:auto; }
+  #sound-toggle:hover{ transform: scale(1.08); }
+  @media (max-width: 520px){
+    .page{ padding: 28px 20px; }
+    .book-wrap{ width: 94vw; height: 78vh; }
+    .book-nav{ bottom:-48px; gap:16px; }
+    #landing .card{ padding: 36px 24px; }
+  }
+
+  .sr-hint{
+    position:absolute; bottom:14px; left:0; right:0;
+    text-align:center; font-size:12px; color:var(--text-soft); opacity:0.7;
+    z-index:2;
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <button id="sound-toggle" aria-label="Toggle music">🔊</button>
+  <div class="screen active" id="landing">
+    <div class="ambient" id="ambient-landing"></div>
+    <div class="card">
+      <div class="eyebrow">a little something</div>
+      <h1 class="heading" id="landing-headline">Hey, birthday girl...</h1>
+      <p class="sub">I made something little for you.</p>
+      <button class="gift-btn" id="open-gift-btn">&nbsp; Buka Hadiah</button>
+    </div>
+  </div>
+  <div class="screen" id="book-screen">
+    <div class="ambient" id="ambient-book"></div>
+    <div class="book-wrap" id="book-wrap">
+      <div class="book-title-tag">a little book</div>
+      <div class="stage" id="stage"></div>
+      <div class="tap-zone left" id="tap-left"></div>
+      <div class="tap-zone right" id="tap-right"></div>
+      <div class="book-nav">
+        <button class="nav-btn" id="prev-btn">←</button>
+        <span class="page-dots" id="page-indicator">1 / 1</span>
+        <button class="nav-btn" id="next-btn">→</button>
+      </div>
+    </div>
+    <div class="sr-hint">tap the sides, or swipe, to turn the page</div>
+  </div>
+  <div class="screen" id="outro">
+    <div class="ambient" id="ambient-outro"></div>
+    <div class="garden-ground"></div>
+    <div class="sparkle-layer" id="sparkle-layer"></div>
+    <div class="rabbit-scene">
+      <svg class="bunny" id="bunny-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <g class="body-bounce">
+          <g class="ear-left" style="transform-origin:70px 90px;">
+            <ellipse cx="70" cy="55" rx="13" ry="42" fill="#FFF7F2" stroke="#E9C7B9" stroke-width="2"/>
+            <ellipse cx="70" cy="58" rx="6" ry="30" fill="#F8C8D8"/>
+          </g>
+          <g class="ear-right" style="transform-origin:140px 90px;">
+            <ellipse cx="140" cy="55" rx="13" ry="42" fill="#FFF7F2" stroke="#E9C7B9" stroke-width="2"/>
+            <ellipse cx="140" cy="58" rx="6" ry="30" fill="#F8C8D8"/>
+          </g>
+          <ellipse cx="105" cy="165" rx="62" ry="42" fill="#FFF7F2" stroke="#E9C7B9" stroke-width="2.5"/>
+          <circle cx="105" cy="112" r="46" fill="#FFF7F2" stroke="#E9C7B9" stroke-width="2.5"/>
+          <circle cx="78" cy="122" r="9" fill="#FBD9D9" opacity="0.7"/>
+          <circle cx="132" cy="122" r="9" fill="#FBD9D9" opacity="0.7"/>
+          <g class="blink">
+            <ellipse cx="90" cy="110" rx="4.5" ry="6" fill="#6B5962"/>
+            <ellipse cx="120" cy="110" rx="4.5" ry="6" fill="#6B5962"/>
+          </g>
+          <ellipse cx="105" cy="122" rx="4" ry="3" fill="#E7A9A9"/>
+          <path d="M105 125 Q100 132 92 130 M105 125 Q110 132 118 130" stroke="#6B5962" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <g class="gift-arm" id="arm-flowers" style="transform-origin: 55px 150px;">
+            <ellipse cx="48" cy="152" rx="10" ry="16" fill="#FFF7F2" stroke="#E9C7B9" stroke-width="2" transform="rotate(-25 48 152)"/>
+            <g transform="translate(20,120)">
+              <path d="M12 40 L16 10" stroke="#8FAF7E" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M20 40 L18 12" stroke="#8FAF7E" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M6 40 L14 14" stroke="#8FAF7E" stroke-width="2.5" stroke-linecap="round"/>
+              <g transform="translate(16,8)">
+                <circle r="6" fill="#F8C8D8"/>
+                <circle cx="9" cy="-2" r="5.5" fill="#F3A6C1"/>
+                <circle cx="-9" cy="-2" r="5.5" fill="#F3A6C1"/>
+                <circle cx="4" cy="7" r="5.5" fill="#DDD6F3"/>
+                <circle cx="-6" cy="6" r="5.5" fill="#FFD8C2"/>
+                <circle r="3" fill="#FFF1D6"/>
+              </g>
+            </g>
+          </g>
+          <g class="gift-arm" id="arm-chocolate" style="transform-origin: 155px 150px;">
+            <ellipse cx="162" cy="152" rx="10" ry="16" fill="#FFF7F2" stroke="#E9C7B9" stroke-width="2" transform="rotate(25 162 152)"/>
+            <g transform="translate(150,130)">
+              <rect x="0" y="0" width="26" height="20" rx="3" fill="#B4784F"/>
+              <rect x="0" y="0" width="26" height="7" rx="3" fill="#8A5D3B"/>
+              <rect x="10" y="0" width="6" height="20" fill="#F8C8D8"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <div class="outro-caption" id="outro-caption"></div>
+    </div>
+
+    <div class="final-message" id="final-message">
+      <h2 id="final-headline">Happy Birthday!</h2>
+      <p class="line" id="final-line1">These are for you.</p>
+      <p class="line" id="final-line2">I hope your next chapter is even more beautiful than the last one.</p>
+      <div class="from" id="final-from">From cowo yuha</div>
+    </div>
+  </div>
+
+</div>
+
+<audio id="bg-music" loop preload="none"></audio>
+
+<script>
+const birthdayData = {
+  name: "Yose",
+  sender: "All your friends",
+
+  landingGreeting: "Hey, birthday girl...",
+  landingSub: "I made something little for you.",
+
+  coverTitle: "Happy Birthday, Yose",
+  coverSub: "A little something I made just for you.",
+
+  pages: [
+    {
+      kicker: "page 01",
+      title: "Nui",
+      text: "alow yosee, my dearest love aku. sebelumnya kamu lagi apa nih? semoga moodnya lagi bagus yah!\n\nhappy birthday ya, yosee! may all the good things comes to you, always. makasi yah yosee udah selalu excited ngajak aku main. aku suka banget sama energi kamu dari awal sampai sekarang! terus jadi anak yang ceria dan penuh tawa ya, yosee. aku berdoa semoga kamu selalu dikelilingi sama orang baik, as kind as you are. aku berdoa semoga kamu, kita, selalu berteman sampai kapan pun itu.\n\nkalo ada apa-apa, jangan bosan cerita ke aku yaa! aku selalu excited nunggu cerita random dari kamu. aku suka banget sama kamu yosee, anak baik yang cantik.\n\nsemangat sekolahnya yosee, semangat nyicil utbk-nya! aku berdoa semoga kamu bisa kuliah di universitas impian kamu. aku berdoa semoga apa yang kamu cita-citakan, akan dikabulkan selalu. aku berdoa kamu selalu jadi kebanggaan orang tua kamu, kebanggaan kakak kamu, dan kebanggaan orang terdekat kamu. bahagia selalu, yosee sayang aku!"
+    },
+    {
+      kicker: "page 02",
+      title: "Lubby",
+      text: "HAPPY BIRTHDAY YOSEE, humm ak ga tau mau ngomong apa untuk hari spesial kamuu, but i'm happy to meet you kaya ya ampun baru kali ini aku ketemu sama temen Roblox apa lagi kan online sama temen temen yang lain jugaa, trus juga ya ampun kita deketann lokasi nya yose, mungkin KLO kata orang setiap orang ada masanya but aku mau teruss deh main kenal kamu sama yanh lain jugaa..oiyaa boleh jugaa kita sekali kali ketemu yosee heheheh, humm apa lagi yhh pokok nya happy birthday panjang umur God bless you on your birthday and take care yhh, HAPPY BIRTHDAY YOSEE KU BAHAGIA SELALU AND WISH YOU ALL THE BEST"
+    },
+    {
+      kicker: "page 03",
+      title: "Nia",
+      text: "selamat ulang tahun! hari ini adalah hari  istimewanya kakak, bukan hanya menandai bertambahnya usia kakak, tetapi juga karena hari ini kita merayakan segala hal yang membuat kakak begitu istimewa dalam hidupku, dan bahagia lah terus kakak.."
+    },
+    {
+      kicker: "page 04",
+      title: "Kuna",
+      text: "May your celebration be memorable and may the year ahead be brighter than ever. Happy Birthday yoseee!"
+    },
+    {
+      kicker: "page 05",
+      title: "Wait...",
+      text: "I think there's still one more thing for you."
+    }
+  ],
+
+  finalPage: {
+    title: "And finally...",
+    text: "I hope this little book can remind you that you are loved, appreciated, and deserve all the beautiful things coming your way.",
+    note: "Now... I have one last surprise."
+  },
+
+  outroCaptions: [
+    "someone's here...",
+    "with a little something",
+    "and one more thing"
+  ],
+
+  finalHeadline: "Happy Birthday!",
+  finalLine1: "These are for you.",
+  finalLine2: "I hope your next chapter is even more beautiful than the last one.",
+
+  music: "https://files.catbox.moe/ds6x98.m4a"
+};
+
+document.getElementById('landing-headline').textContent = birthdayData.landingGreeting;
+document.querySelector('#landing .sub').textContent = birthdayData.landingSub;
+document.getElementById('final-headline').textContent = birthdayData.finalHeadline;
+document.getElementById('final-line1').textContent = birthdayData.finalLine1;
+document.getElementById('final-line2').textContent = birthdayData.finalLine2;
+document.getElementById('final-from').textContent = "Cowo Yuha, " + birthdayData.sender + "✨";
+
+function spawnAmbient(containerId, count){
+  const el = document.getElementById(containerId);
+  const glyphs = ['✨','🌸','💕','☁️','🌷','⭐'];
+  for(let i=0;i<count;i++){
+    const s = document.createElement('div');
+    s.className = 'floaty';
+    s.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+    s.style.left = (Math.random()*94)+'vw';
+    s.style.top = (Math.random()*90)+'vh';
+    s.style.fontSize = (14 + Math.random()*18)+'px';
+    s.style.animationDuration = (5 + Math.random()*6)+'s';
+    s.style.animationDelay = (Math.random()*4)+'s';
+    el.appendChild(s);
+  }
+}
+spawnAmbient('ambient-landing', 14);
+spawnAmbient('ambient-book', 10);
+spawnAmbient('ambient-outro', 12);
+
+const audio = document.getElementById('bg-music');
+const soundBtn = document.getElementById('sound-toggle');
+let musicOn = true;
+if(birthdayData.music){
+  audio.src = birthdayData.music;
+  audio.volume = 0.3; // FIX: volume must be between 0.0 and 1.0 (was 50, which threw an error and broke every button on the page)
+}
+soundBtn.addEventListener('click', ()=>{
+  musicOn = !musicOn;
+  soundBtn.textContent = musicOn ? '🔊' : '🔇';
+  if(musicOn){ audio.play().catch(()=>{}); } else { audio.pause(); }
+});
+function startMusic(){
+  if(!birthdayData.music) return;
+  soundBtn.classList.add('visible');
+  audio.play().catch(()=>{});
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+document.getElementById('open-gift-btn').addEventListener('click', ()=>{
+  startMusic();
+  showScreen('book-screen');
+  buildBook();
+});
+
+const stage = document.getElementById('stage');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const pageIndicator = document.getElementById('page-indicator');
+let pages = [];
+let current = 0;
+let built = false;
+
+function pageHTML(p, index, total){
+  if(p.type === 'cover'){
+    return `<div class="deco tl">🌸</div><div class="deco br">🐰</div>
+      <div class="rabbit-doodle">🐇</div>
+      <h2>${birthdayData.coverTitle}</h2>
+      <div class="sub">${birthdayData.coverSub}</div>`;
+  }
+  if(p.type === 'final'){
+    return `<div class="deco tl">✨</div>
+      <h2>${p.data.title}</h2>
+      <p>${p.data.text}</p>
+      <p style="margin-top:16px; font-style:italic; color:#8A5D6E;">${p.data.note}</p>
+      <button class="surprise-btn" id="surprise-btn">♡ Open the Surprise</button>`;
+  }
+  const d = p.data;
+  let body = '';
+  if(d.wishes){
+    body = `<ul class="wishes-list">${d.wishes.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+  } else {
+    body = `<p>${d.text}</p>`;
+  }
+  return `<div class="kicker">${d.kicker}</div>
+    <h2>${d.title}</h2>
+    ${body}`;
+}
+
+function buildBook(){
+  if(built) return;
+  built = true;
+  pages = [{type:'cover'}, ...birthdayData.pages.map(p=>({type:'page', data:p})), {type:'final', data:birthdayData.finalPage}];
+
+  pages.forEach((p, i)=>{
+    const div = document.createElement('div');
+    div.classList.add('page');
+    if(p.type==='cover') div.classList.add('cover');
+    if(p.type==='final') div.classList.add('final');
+    div.dataset.index = i;
+    div.innerHTML = pageHTML(p, i, pages.length);
+    div.style.zIndex = pages.length - i;
+    stage.appendChild(div);
+  });
+
+  updateBookState();
+}
+
+function attachSurpriseListener(){
+  // FIX: use onclick instead of addEventListener so re-running this
+  // never stacks duplicate listeners on the button (was causing the
+  // closing/outro sequence to fire multiple times after navigating pages).
+  const btn = document.getElementById('surprise-btn');
+  if(btn) btn.onclick = closeBookAndProceed;
+}
+
+function updateBookState(){
+  const pageEls = Array.from(stage.children);
+  pageEls.forEach((el, i)=>{
+    el.classList.remove('current','behind','flipped-away');
+    if(i < current){
+      el.classList.add('flipped-away');
+    } else if(i === current){
+      el.classList.add('current');
+    } else {
+      el.classList.add('behind');
+    }
+  });
+  pageIndicator.textContent = `${current+1} / ${pages.length}`;
+  prevBtn.disabled = current === 0;
+  nextBtn.disabled = current === pages.length - 1;
+
+  attachSurpriseListener();
+}
+
+function nextPage(){
+  if(current < pages.length - 1){
+    current++;
+    updateBookState();
+  }
+}
+function prevPage(){
+  if(current > 0){
+    current--;
+    updateBookState();
+  }
+}
+
+nextBtn.addEventListener('click', nextPage);
+prevBtn.addEventListener('click', prevPage);
+document.getElementById('tap-left').addEventListener('click', prevPage);
+document.getElementById('tap-right').addEventListener('click', nextPage);
+
+let touchStartX = null;
+const bookWrap = document.getElementById('book-wrap');
+bookWrap.addEventListener('touchstart', e=>{ touchStartX = e.touches[0].clientX; }, {passive:true});
+bookWrap.addEventListener('touchend', e=>{
+  if(touchStartX === null) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if(Math.abs(dx) > 40){
+    if(dx < 0) nextPage(); else prevPage();
+  }
+  touchStartX = null;
+}, {passive:true});
+
+function closeBookAndProceed(){
+  bookWrap.classList.add('closing');
+  setTimeout(()=>{
+    showScreen('outro');
+    runOutro();
+  }, 850);
+}
+let outroPlayed = false;
+function spawnSparkles(){
+  const layer = document.getElementById('sparkle-layer');
+  const glyphs = ['✨','💕','🌸'];
+  for(let i=0;i<16;i++){
+    const s = document.createElement('span');
+    s.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+    s.style.left = (10 + Math.random()*80)+'%';
+    s.style.top = (20 + Math.random()*55)+'%';
+    s.style.animationDelay = (Math.random()*2)+'s';
+    layer.appendChild(s);
+  }
+}
+
+function runOutro(){
+  if(outroPlayed) return;
+  outroPlayed = true;
+  spawnSparkles();
+
+  const bunny = document.getElementById('bunny-svg');
+  const caption = document.getElementById('outro-caption');
+  const captions = birthdayData.outroCaptions;
+
+  bunny.classList.add('walk-in');
+
+  setTimeout(()=>{
+    bunny.classList.add('settled');
+    caption.textContent = captions[0] || '';
+    caption.classList.add('show');
+  }, 1700);
+
+  setTimeout(()=>{
+    bunny.classList.add('offer');
+    caption.textContent = captions[1] || '';
+  }, 2400);
+
+  setTimeout(()=>{
+    caption.textContent = captions[2] || '';
+  }, 3600);
+
+  setTimeout(()=>{
+    document.getElementById('final-message').classList.add('show');
+  }, 4400);
+}
+</script>
+</body>
+</html>
